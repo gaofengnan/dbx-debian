@@ -1,0 +1,20 @@
+Source: dbx
+Section: database
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://dbxio.com
+Package: dbx
+Version: dbx_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: DBX_DEPENDS
+Description: lightweight database client for 100+ databases
+ DBX is an open source desktop database client for MySQL, PostgreSQL,
+ SQLite, Redis, MongoDB, DuckDB, SQL Server, Oracle, Elasticsearch, Kafka
+ and many more: SQL editor with completion, data grid editing, schema
+ diff, data compare, import/export and ER diagrams. Its AI assistant works
+ with the provider and API key you configure. DBX's MCP server and its
+ terminal CLI are separate downloads and are not part of this package.
+ .
+ The command is dbx (the desktop app). Updates come through apt. The in-app
+ updater installs upstream's own package of the same name; apt returns to
+ this repository's build with a later release.

@@ -1,0 +1,23 @@
+Source: dbx
+Section: database
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates, minisign, jq
+Standards-Version: 4.6.2
+Homepage: https://dbxio.com
+Rules-Requires-Root: no
+
+Package: dbx
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, libc6 (>= 2.34), libgcc-s1, libwebkit2gtk-4.1-0, libjavascriptcoregtk-4.1-0, libsoup-3.0-0, libgtk-3-0t64 | libgtk-3-0, libglib2.0-0t64 | libglib2.0-0, libgdk-pixbuf-2.0-0 | libgdk-pixbuf2.0-0, libcairo2, libdbus-1-3, libwayland-client0, libfontconfig1, libayatana-appindicator3-1 | libappindicator3-1
+Description: lightweight database client for 100+ databases
+ DBX is an open source desktop database client for MySQL, PostgreSQL,
+ SQLite, Redis, MongoDB, DuckDB, SQL Server, Oracle, Elasticsearch, Kafka
+ and many more: SQL editor with completion, data grid editing, schema
+ diff, data compare, import/export and ER diagrams. Its AI assistant works
+ with the provider and API key you configure. DBX's MCP server and its
+ terminal CLI are separate downloads and are not part of this package.
+ .
+ The command is dbx (the desktop app). Updates come through apt. The in-app
+ updater installs upstream's own package of the same name; apt returns to
+ this repository's build with a later release.

@@ -1,0 +1,52 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+DBX_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+DBX_RELEASE := DBX_$(DBX_VERSION)_$(DEB_HOST_ARCH)
+DBX_BASE := https://github.com/t8y2/dbx/releases/download/v$(DBX_VERSION)
+DBX_PLATFORM := $(if $(filter arm64,$(DEB_HOST_ARCH)),linux-aarch64-deb,linux-x86_64-deb)
+# Upstream's Tauri updater key (minisign, key id 914F2317BBB6C7DF), from its
+# src-tauri/tauri.conf.json; the signature comes from the release's
+# latest.json, see build_debian.sh
+UPSTREAM_MINISIGN_KEY := RWTfx7a7FyNPkSgMFBEXIVLl9fJAaOT+ZqH2JSer4CSdfdIBBzawniaC
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@case "$(DEB_HOST_ARCH)" in \
+		amd64|arm64) ;; \
+		*) echo "Unsupported architecture: $(DEB_HOST_ARCH)"; exit 1 ;; \
+	esac
+	wget -q "$(DBX_BASE)/latest.json" -O dbx-latest.json
+	[ "$$(jq -r .version dbx-latest.json)" = "$(DBX_VERSION)" ] || { echo "latest.json does not describe $(DBX_VERSION)"; exit 1; }
+	wget -q "$(DBX_BASE)/$(DBX_RELEASE).deb"
+	jq -er '.platforms["$(DBX_PLATFORM)"].signature' dbx-latest.json | base64 -d > "$(DBX_RELEASE).deb.minisig"
+	minisign -V -P "$(UPSTREAM_MINISIGN_KEY)" -x "$(DBX_RELEASE).deb.minisig" -m "$(DBX_RELEASE).deb"
+	[ "$$(dpkg-deb -f "$(DBX_RELEASE).deb" Package)" = "dbx" ] || { echo "$(DBX_RELEASE).deb is not upstream's dbx package"; exit 1; }
+	dpkg-deb -x "$(DBX_RELEASE).deb" "$(DBX_RELEASE)"
+	rm -f "$(DBX_RELEASE).deb" "$(DBX_RELEASE).deb.minisig" dbx-latest.json
+	[ -f "$(DBX_RELEASE)/usr/bin/dbx" ] || { echo "Unexpected package layout: $(DBX_RELEASE)/usr/bin/dbx not found"; exit 1; }
+
+override_dh_auto_install:
+	install -d -m 755 debian/dbx/usr
+	cp -r "$(DBX_RELEASE)/usr/." debian/dbx/usr/
+	sed -i -e "s/^Categories=.*/Categories=Development;Database;/" \
+	       debian/dbx/usr/share/applications/DBX.desktop
+	chmod 755 debian/dbx/usr/bin/dbx
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf DBX_*_amd64 DBX_*_arm64 DBX_*.deb* dbx-latest.json || true
+
+# Prebuilt upstream binary: keep it as shipped. Depends is measured and
+# written out in debian/control.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
+
+override_dh_makeshlibs:

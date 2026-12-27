@@ -1,0 +1,20 @@
+# .deb Packages
+*.deb
+*.deb.minisig
+latest.json
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+DBX_*_amd64/
+DBX_*_arm64/
+dbx-*/
+/usr/
+/DEBIAN/
+/t/
+
+.idea/*
+.DS_Store
